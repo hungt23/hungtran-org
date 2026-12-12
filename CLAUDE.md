@@ -30,12 +30,24 @@ All in `static/images/`:
 - `bathymetric_lines.png` — decorative background (editorial hero mode)
 - `logomark.svg` / `logomark_light.svg` — site logo
 
-## Build
+## Setup and build
+PaperMod is a git submodule. On a fresh clone, fetch it first or Hugo fails to find the theme:
+```
+git submodule update --init --recursive
+```
+Then:
 ```
 hugo           # dev build
 hugo --minify  # production build
 hugo server    # local dev server at localhost:1313
 ```
+`public/` and `resources/` are build output and gitignored. There are no tests; check the home page and a PaperMod page in `hugo server` before a commit.
+
+## Rules
+- **This repo is public.** Commit nothing private: no personal details or client information that isn't meant for the live site.
+- Work on a branch and open a PR; don't push to `main`.
+- CDN scripts in `layouts/index.html` are pinned to exact versions with `integrity` (SRI) hashes. If you bump a version, update its hash too.
+- Don't edit `themes/PaperMod/`; override PaperMod through `layouts/` and `assets/css/extended/` instead.
 
 ## Content to update
 - Blog posts and books live in `static/js/content.jsx` (not Hugo markdown)
