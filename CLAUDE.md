@@ -54,4 +54,4 @@ hugo server    # local dev server at localhost:1313
 - Hugo markdown pages (`content/blog/`, `content/projects/`) are separate from the SPA home
 - The home page Writing section shows placeholder posts — link to real blog posts when ready
 - Resume and CV downloads: put the PDFs in `static/files/` and set `RESUME_FILES` in `static/js/content.jsx`. The button is hidden while a path is `null`
-- The flood map loads its layers live from NOAA's public map service (`FLOOD_LAYERS` in `static/js/components.jsx`); there is no data file in this repo. If a layer or a source changes, check the text on the project card against it
+- The flood map loads its layers live from NOAA's public map service (`FLOOD_LAYERS` in `static/js/components.jsx`); there is no data file in this repo. The background map is USGS's public-domain topographic map, which needs no key. If a layer or a source changes, check the text on the project card against it

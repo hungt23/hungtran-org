@@ -119,8 +119,11 @@ function FloodMap() {
       minZoom: 10,
       scrollWheelZoom: false,
     });
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-      attribution: '&copy; <a href="https://carto.com/">CARTO</a> &copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>',
+    // USGS background map: public domain, no key needed. site.css mutes it.
+    L.tileLayer("https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}", {
+      attribution: 'Map services and data available from <a href="https://www.usgs.gov/">U.S. Geological Survey</a>, National Geospatial Program',
+      className: "flood-basemap",
+      maxNativeZoom: 16,
       maxZoom: 18,
     }).addTo(map);
     leafletMap.current = map;

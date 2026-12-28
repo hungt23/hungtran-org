@@ -870,6 +870,11 @@ section[data-section] {
   height: 420px;
   width: 100%;
 }
+/* Grey and light, so the flood colors stand out from the background map */
+.flood-basemap {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
 .map-note {
   font-size: 0.8rem;
   color: var(--fg-muted);
