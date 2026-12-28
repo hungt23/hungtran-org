@@ -95,86 +95,71 @@ function Hero({ mode }) {
 }
 
 // ===== Flood Map =====
+// Tiles come straight from NOAA's public Sea Level Rise map service, so there is
+// no data file to keep up to date. NOAA publishes whole feet above today's
+// average highest daily tide (MHHW). Each layer already includes the ones below it.
+const NOAA_SLR = "https://coast.noaa.gov/arcgis/rest/services/dc_slr";
 const FLOOD_LAYERS = [
-  { id: "current", label: "Current", color: "#2f74a7", file: null },
-  { id: "slr1m",   label: "+1m SLR",  color: "#d4a84b", file: "/data/nyc-slr-1m.geojson" },
-  { id: "slr25m",  label: "+2.5m SLR", color: "#d97a5f", file: "/data/nyc-slr-2.5m.geojson" },
+  { id: "today", label: "Today's high tide", color: "#2f74a7", service: "slr_0ft" },
+  { id: "slr3",  label: "+3 ft",             color: "#a87a14", service: "slr_3ft" },
+  { id: "slr6",  label: "+6 ft",             color: "#c25a3c", service: "slr_6ft" },
 ];
+const NYC_BOUNDS = [[40.45, -74.30], [40.95, -73.65]];
 
 function FloodMap() {
   const mapRef = React.useRef(null);
   const leafletMap = React.useRef(null);
-  const layerRefs = React.useRef({});
-  const [active, setActive] = useState(new Set(["current"]));
-  const [dataReady, setDataReady] = useState(false);
+  const [active, setActive] = useState("slr3");
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    if (leafletMap.current) return;
     const map = L.map(mapRef.current, {
-      center: [40.7128, -74.006],
+      center: [40.66, -73.98],
       zoom: 11,
+      minZoom: 10,
       scrollWheelZoom: false,
     });
     L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
       attribution: '&copy; <a href="https://carto.com/">CARTO</a> &copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>',
       maxZoom: 18,
     }).addTo(map);
-
-    // Current coastline outline — placeholder until GeoJSON loaded
-    layerRefs.current["current"] = L.circleMarker([40.7128, -74.006], {
-      radius: 0, color: "transparent",
-    }).addTo(map);
-
-    // SLR layers — load GeoJSON when available
-    FLOOD_LAYERS.filter(l => l.file).forEach(layer => {
-      fetch(layer.file)
-        .then(r => r.ok ? r.json() : null)
-        .then(data => {
-          if (!data) return;
-          const gl = L.geoJSON(data, {
-            style: { color: layer.color, fillColor: layer.color, fillOpacity: 0.35, weight: 1, opacity: 0.7 },
-          });
-          layerRefs.current[layer.id] = gl;
-          if (active.has(layer.id)) gl.addTo(map);
-          setDataReady(true);
-        })
-        .catch(() => {});
-    });
-
     leafletMap.current = map;
+    return () => { map.remove(); leafletMap.current = null; };
   }, []);
 
-  const toggleLayer = (id) => {
-    setActive(prev => {
-      const next = new Set(prev);
-      if (next.has(id)) {
-        next.delete(id);
-        const gl = layerRefs.current[id];
-        if (gl && leafletMap.current) leafletMap.current.removeLayer(gl);
-      } else {
-        next.add(id);
-        const gl = layerRefs.current[id];
-        if (gl && leafletMap.current) gl.addTo(leafletMap.current);
-      }
-      return next;
+  useEffect(() => {
+    const layer = FLOOD_LAYERS.find(l => l.id === active);
+    let loaded = 0;
+    setFailed(false);
+    const tiles = L.tileLayer(`${NOAA_SLR}/${layer.service}/MapServer/tile/{z}/{y}/{x}`, {
+      attribution: '<a href="https://coast.noaa.gov/slr/">NOAA Office for Coastal Management</a>',
+      bounds: NYC_BOUNDS,
+      maxNativeZoom: 15,
+      maxZoom: 18,
+      opacity: 0.7,
     });
-  };
+    tiles.on("tileload", () => { loaded += 1; setFailed(false); });
+    tiles.on("tileerror", () => { if (loaded === 0) setFailed(true); });
+    tiles.addTo(leafletMap.current);
+    return () => { tiles.off(); tiles.remove(); };
+  }, [active]);
 
   return (
     <div className="flood-map-wrap">
-      <div className="flood-map-controls">
+      <div className="flood-map-controls" role="group" aria-label="Sea level">
         {FLOOD_LAYERS.map(l => (
           <button
             key={l.id}
-            className={"flood-btn" + (active.has(l.id) ? " is-on" : "")}
+            className={"flood-btn" + (active === l.id ? " is-on" : "")}
             style={{ "--layer-color": l.color }}
-            onClick={() => toggleLayer(l.id)}
+            aria-pressed={active === l.id}
+            onClick={() => setActive(l.id)}
           >
             <span className="flood-swatch" />
             {l.label}
           </button>
         ))}
-        {!dataReady && <span className="flood-status">Drop GeoJSON files into static/data/ to enable SLR layers</span>}
+        {failed && <span className="flood-status">NOAA's flood layer isn't loading right now.</span>}
       </div>
       <div ref={mapRef} className="flood-map" />
     </div>
@@ -363,7 +348,7 @@ function ResumeSection() {
             <div className="resume-date">Jul 2023 — Present<br/>NYC</div>
             <div>
               <p className="resume-role">Product Manager</p>
-              <p className="resume-org">CDP · Climate Disclosure Project</p>
+              <p className="resume-org">CDP</p>
               <ul>
                 <li><strong>Project management —</strong> oversee projects across multiple teams and time zones from scoping to delivery.</li>
                 <li><strong>Product life cycle —</strong> maintain, update, and ship new data products using Python, R, and Excel VBA.</li>
@@ -517,15 +502,13 @@ function ResumeSection() {
           </div>
         </div>
 
-        <div className="resume-actions">
-          <a
-            href={isCV ? '/files/hung-tran-cv.pdf' : '/files/hung-tran-resume.pdf'}
-            download
-            className="btn btn-primary"
-          >
-            {isCV ? 'Download CV' : 'Download Resume'}
-          </a>
-        </div>
+        {RESUME_FILES[mode] && (
+          <div className="resume-actions">
+            <a href={RESUME_FILES[mode]} download className="btn btn-primary">
+              {isCV ? 'Download CV' : 'Download Resume'}
+            </a>
+          </div>
+        )}
       </div>
     </section>
   );
