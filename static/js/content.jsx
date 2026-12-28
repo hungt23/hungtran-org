@@ -52,13 +52,13 @@ const PROJECTS_DATA = [
     eyebrow: "GIS · Coastal resilience",
     year: "2019 — Updated",
     title: "NYC at Rising Sea Levels — An Interactive Map",
-    lead: "An interactive flood map of New York City under NOAA sea-level rise scenarios — toggle between current, +1m, and +2.5m to see which neighborhoods are first in line.",
+    lead: "An interactive map of New York City using NOAA's sea-level rise layers. Switch between today's high tide, +3 ft and +6 ft to see which neighborhoods the water reaches first.",
     tags: ["GIS", "Climate", "Urban", "Interactive"],
     body: (
       <>
-        <p>New York City has over 500 miles of coastline. Under a 1-meter rise — a mid-range projection for 2100 — large swaths of Lower Manhattan, Red Hook, the Rockaways, and coastal Staten Island are regularly inundated. At 2.5m, the picture is substantially worse.</p>
-        <p>Data sourced from NOAA's Sea Level Rise inundation scenarios. Toggle the layers below to explore which neighborhoods are most exposed.</p>
-        <p className="map-note">Layers show NOAA SLR inundation extents — areas that would be permanently or frequently flooded at each scenario. Storm surge not included.</p>
+        <p>The city's climate panel projects <a href="https://climate.cityofnewyork.us/wp-content/uploads/2024/04/NPCC4_ClimateRiskInformation2022_Interim.pdf" target="_blank" rel="noreferrer">30 to 50 inches of sea-level rise by 2100</a> in the middle of its range, compared with 1995–2014. The <strong>+3 ft</strong> layer (36 inches) sits inside that range. The <strong>+6 ft</strong> layer (72 inches) is above the panel's high-end figure of 65 inches, so read it as a stress case.</p>
+        <p>At +3 ft, the water spreads mostly around Jamaica Bay, including Howard Beach, and along the marshes of western Staten Island. Most of Lower Manhattan stays dry. At +6 ft, it reaches much of the Rockaways and Coney Island, and parts of Red Hook and Staten Island's shores.</p>
+        <p className="map-note">Blue is water, and darker means deeper. Green is low-lying land with no clear path for the water to reach it. Source: <a href="https://coast.noaa.gov/digitalcoast/data/slr.html" target="_blank" rel="noreferrer">NOAA Office for Coastal Management</a>, shown as feet above today's average highest daily tide. Storm surge, erosion and future building aren't included. NOAA offers these layers for planning and screening, not to judge a single property.</p>
       </>
     ),
   },
@@ -239,6 +239,10 @@ const DATA_FINDS = [
   // Add entries here: { stat, context, source, sourceUrl, date }
 ];
 
+// PDFs behind the resume download button. Put the file in static/files/ and set its
+// path here, e.g. "/files/hung-tran-resume.pdf". The button stays hidden while null.
+const RESUME_FILES = { resume: null, cv: null };
+
 const QUICK_FACTS = [
   { label: "Role", value: "Product Manager, CDP" },
   { label: "Based", value: "New York City" },
@@ -248,6 +252,7 @@ const QUICK_FACTS = [
 window.PROJECTS_DATA = PROJECTS_DATA;
 window.BLOG_POSTS = BLOG_POSTS;
 window.BOOKS = BOOKS;
+window.RESUME_FILES = RESUME_FILES;
 window.QUICK_FACTS = QUICK_FACTS;
 window.PEOPLE_ORGS = PEOPLE_ORGS;
 window.DATA_FINDS = DATA_FINDS;
