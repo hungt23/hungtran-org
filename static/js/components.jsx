@@ -121,7 +121,7 @@ function FloodMap() {
     });
     // USGS background map: public domain, no key needed. site.css mutes it.
     L.tileLayer("https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}", {
-      attribution: 'Map services and data available from <a href="https://www.usgs.gov/">U.S. Geological Survey</a>, National Geospatial Program',
+      attribution: '<a href="https://www.usgs.gov/">U.S. Geological Survey</a>, National Geospatial Program',
       className: "flood-basemap",
       maxNativeZoom: 16,
       maxZoom: 18,
