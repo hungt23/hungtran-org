@@ -2,3 +2,12 @@ public/
 resources/
 .hugo_build.lock
 .DS_Store
+
+# Secrets and keys (security audit 2026-12-12): never commit these
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.p8
+*.key
